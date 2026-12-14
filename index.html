@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Weather in Morocco</title>
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=Readex+Pro:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--c2:#4a59d8;--bg:#eff1f9;--ink:#1a1b3a;--muted:#5b5e86;--line:#d5d9ee;--chip:#fff;--blue:#2f3fd0;--gold:#f2b531;--tint:#e3e7f8;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10112a;--ink:#eef0ff;--muted:#9a9ec9;--line:#2a2d5e;--chip:#191b3f;--tint:#191b3f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10112a;--ink:#eef0ff;--muted:#9a9ec9;--line:#2a2d5e;--chip:#191b3f;--tint:#191b3f;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Readex Pro",system-ui,sans-serif;line-height:1.4}
+main{max-width:520px;margin:0 auto;padding:20px 16px 32px}
+h1,h2,.place,.big,.ar{font-family:"Reem Kufi",system-ui,sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+h1{font-size:24px;font-weight:700;margin:0}
+.unit{display:flex;border:2px solid var(--ink);border-radius:999px;overflow:hidden}
+.unit button{border:0;background:transparent;color:var(--ink);font:inherit;font-weight:600;padding:5px 14px;cursor:pointer}
+.unit button.on{background:var(--ink);color:var(--bg)}
+nav{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:16px}
+nav button{flex:none;border:1px solid var(--line);background:var(--chip);color:var(--ink);font:inherit;padding:8px 16px;border-radius:999px;cursor:pointer}
+nav button[aria-pressed="true"]{background:var(--blue);color:#fff;border-color:var(--c2)}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.sky{--on:#fff;position:relative;overflow:hidden;text-align:center;color:var(--on);border-radius:200px 200px 28px 28px;padding:58px 22px 24px}
+.sky::before{content:"";position:absolute;inset:0;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'%3E%3Cg fill='none' stroke='%23fff' stroke-opacity='.2'%3E%3Crect x='9' y='9' width='26' height='26'/%3E%3Crect x='9' y='9' width='26' height='26' transform='rotate(45 22 22)'/%3E%3C/g%3E%3C/svg%3E")}
+.sky>*{position:relative}
+.sky{background:linear-gradient(175deg,var(--blue),var(--c2))}
+.place{font-size:22px;font-weight:700;margin:0}
+.ar{font-size:18px;margin:0;opacity:.9}
+.big{font-size:clamp(96px,30vw,140px);font-weight:700;line-height:1;margin:6px 0 4px}
+.big small{font-size:.32em;vertical-align:top;margin-left:2px}
+.cond{font-size:19px;font-weight:600;margin:0 0 18px}
+.facts{display:flex;justify-content:space-around;font-size:14px;border-top:1px solid color-mix(in srgb,var(--on) 35%,transparent);padding-top:14px}
+.facts b{display:block;font-size:17px}
+h2{font-size:18px;font-weight:700;margin:28px 0 8px}
+.sun{background:var(--tint);border-radius:20px;padding:14px 16px 12px}
+.sun svg{display:block;width:100%;height:auto}
+.arc{fill:none;stroke:var(--muted);stroke-width:1.5;stroke-dasharray:3 5}
+.hor{stroke:var(--line);stroke-width:1.5}
+.times{display:flex;justify-content:space-between;text-align:center;font-size:13px;color:var(--muted)}
+.times b{display:block;font-size:17px;color:var(--ink)}
+.hours{display:flex;gap:4px;overflow-x:auto;padding-bottom:6px}
+.hr{flex:none;width:60px;text-align:center;padding:10px 0;border-radius:18px;display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted)}
+.hr b{font-size:17px;color:var(--ink)}
+.hr.now{background:var(--blue);color:#fff}.hr.now b{color:#fff}
+.day{display:grid;grid-template-columns:48px 28px 36px 1fr 36px;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.day span:first-child{font-weight:600}
+.lo{color:var(--muted);text-align:right}
+.hi{text-align:right;font-weight:600}
+.track{position:relative;height:8px;border-radius:4px;background:var(--line)}
+.track i{position:absolute;top:0;bottom:0;border-radius:4px;background:var(--c2)}
+.note{font-size:13px;color:var(--muted);margin-top:22px}
+.note a{color:inherit}
+.status{font-size:14px;color:var(--muted);margin:0 0 12px}
+.status:empty{display:none}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Weather</h1>
+    <div class="unit" role="group" aria-label="Temperature unit">
+      <button data-u="C" class="on">°C</button>
+      <button data-u="F">°F</button>
+    </div>
+  </header>
+  <nav id="cities" aria-label="Cities"></nav>
+  <p id="status" class="status" role="status"></p>
+  <section id="now" class="sky"></section>
+  <h2>Hourly temperature</h2>
+  <section id="hours" class="hours"></section>
+  <h2>Next 5 days</h2>
+  <section id="days"></section>
+  <h2>Sunrise and sunset</h2>
+  <section id="sun" class="sun"></section>
+  <p class="note">Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a>. Temperatures, hourly forecast, sunrise and sunset are live for each city.</p>
+</main>
+<script>
+// Live weather from Open-Meteo (free, no API key). All times come back in Morocco time.
+const CITIES = {
+  "Rabat":      {ar:"الرباط", lat:34.02, lon:-6.84, col:["#0a5c44", "#12845d"]},
+  "Sale":       {ar:"سلا", lat:34.05, lon:-6.80, col:["#a73a24", "#c9502f"]},
+  "Tamesna":    {ar:"تامسنا", lat:33.83, lon:-6.90, col:["#4a2290", "#7a47c9"]},
+  "Mohammedia": {ar:"المحمدية", lat:33.69, lon:-7.38, col:["#a31b47", "#d4416f"]},
+  "Casablanca": {ar:"الدار البيضاء", lat:33.57, lon:-7.59, col:["#2f3fd0", "#4a59d8"]}
+};
+
+let city = "Rabat", unit = "C", data = null;
+const cache = {};
+const $ = id => document.getElementById(id);
+const mins = s => { const [a, b] = s.split(":"); return +a * 60 + +b; };
+const cvt = c => unit === "C" ? Math.round(c) : Math.round(c * 9 / 5 + 32);
+const speed = k => unit === "C" ? Math.round(k) + " km/h" : Math.round(k * 0.621) + " mph";
+
+// Turn Open-Meteo weather codes (WMO codes) into a label and an icon
+function wx(code, night) {
+  if (code === 0) return night ? ["Clear", "🌙"] : ["Sunny", "☀️"];
+  if (code <= 2) return ["Partly cloudy", night ? "☁️" : "⛅"];
+  if (code === 3) return ["Cloudy", "☁️"];
+  if (code <= 48) return ["Fog", "🌫️"];
+  if (code <= 57) return ["Drizzle", "🌦️"];
+  if (code <= 67 || (code >= 80 && code <= 82)) return ["Rain", "🌧️"];
+  if (code <= 77 || code === 85 || code === 86) return ["Snow", "❄️"];
+  return ["Thunderstorm", "⛈️"];
+}
+
+// Ask Open-Meteo for one city. Results are kept for 10 minutes to avoid extra requests.
+async function load(name) {
+  const hit = cache[name];
+  if (hit && Date.now() - hit.at < 600000) return hit.data;
+  const c = CITIES[name];
+  const url = "https://api.open-meteo.com/v1/forecast?latitude=" + c.lat + "&longitude=" + c.lon +
+    "&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code,is_day" +
+    "&hourly=temperature_2m,weather_code,is_day" +
+    "&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset" +
+    "&timezone=Africa%2FCasablanca&forecast_days=6";
+  const res = await fetch(url);
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  const d = await res.json();
+  cache[name] = {at: Date.now(), data: d};
+  return d;
+}
+
+function paint() {
+  const [c1, c2] = CITIES[city].col, st = document.documentElement.style;
+  st.setProperty("--blue", c1);
+  st.setProperty("--c2", c2);
+}
+function chips() {
+  $("cities").innerHTML = Object.keys(CITIES).map(n =>
+    `<button data-city="${n}" aria-pressed="${n === city}">${n}</button>`).join("");
+}
+function units() {
+  document.querySelectorAll(".unit button").forEach(b => b.classList.toggle("on", b.dataset.u === unit));
+}
+
+async function select(name) {
+  city = name; paint(); chips();
+  $("status").textContent = "Loading…";
+  try {
+    const d = await load(name);
+    if (name !== city) return;
+    data = d; $("status").textContent = ""; render();
+  } catch (e) {
+    if (name === city) $("status").textContent = "Could not load weather. Check your connection, then tap the city again.";
+  }
+}
+
+function render() {
+  if (!data) return;
+  const cur = data.current, dy = data.daily, hr = data.hourly, c = CITIES[city];
+  const now = mins(cur.time.slice(11, 16)), rise = mins(dy.sunrise[0].slice(11, 16)), set = mins(dy.sunset[0].slice(11, 16));
+  const night = !cur.is_day, [label, ic] = wx(cur.weather_code, night);
+
+  $("now").className = "sky";
+  $("now").innerHTML =
+    `<p class="place">${city}</p>
+     <p class="ar" lang="ar" dir="rtl">${c.ar}</p>
+     <p class="big">${cvt(cur.temperature_2m)}<small>°${unit}</small></p>
+     <p class="cond">${ic} ${label}</p>
+     <div class="facts"><div><b>${cvt(dy.temperature_2m_max[0])}° / ${cvt(dy.temperature_2m_min[0])}°</b>High / low</div><div><b>${Math.round(cur.relative_humidity_2m)}%</b>Humidity</div><div><b>${speed(cur.wind_speed_10m)}</b>Wind</div></div>`;
+
+  const i0 = Math.max(0, hr.time.indexOf(cur.time.slice(0, 13) + ":00"));
+  $("hours").innerHTML = Array.from({length: 24}, (_, k) => {
+    const i = i0 + k;
+    return `<div class="hr${k ? "" : " now"}"><span>${k ? hr.time[i].slice(11, 16) : "Now"}</span><span>${wx(hr.weather_code[i], !hr.is_day[i])[1]}</span><b>${cvt(hr.temperature_2m[i])}°</b></div>`;
+  }).join("");
+
+  const f = Math.min(1, Math.max(0, (now - rise) / (set - rise)));
+  const x = 100 - 90 * Math.cos(Math.PI * f), y = 60 - 50 * Math.sin(Math.PI * f), dl = set - rise;
+  $("sun").innerHTML =
+    `<svg viewBox="0 0 200 68" role="img" aria-label="Sun position today">
+       <line class="hor" x1="0" y1="60" x2="200" y2="60"/>
+       <path class="arc" d="M10 60 A90 50 0 0 1 190 60"/>
+       <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" fill="${night ? "#9a9ec9" : "#f2b531"}"/>
+     </svg>
+     <div class="times"><div><b>${dy.sunrise[0].slice(11, 16)}</b>Sunrise</div><div><b>${Math.floor(dl / 60)} h ${dl % 60} min</b>Daylight</div><div><b>${dy.sunset[0].slice(11, 16)}</b>Sunset</div></div>`;
+
+  const idx = [1, 2, 3, 4, 5];
+  const lows = idx.map(i => dy.temperature_2m_min[i]), highs = idx.map(i => dy.temperature_2m_max[i]);
+  const min = Math.min(...lows), max = Math.max(...highs), span = max - min || 1;
+  $("days").innerHTML = idx.map(i => {
+    const hi = dy.temperature_2m_max[i], lo = dy.temperature_2m_min[i];
+    const day = new Date(dy.time[i] + "T12:00:00").toLocaleDateString("en-GB", {weekday: "short"});
+    return `<div class="day">
+       <span>${day}</span><span>${wx(dy.weather_code[i], false)[1]}</span>
+       <span class="lo">${cvt(lo)}°</span>
+       <div class="track"><i style="left:${(lo - min) / span * 100}%;width:${(hi - lo) / span * 100}%"></i></div>
+       <span class="hi">${cvt(hi)}°</span>
+     </div>`;
+  }).join("");
+}
+
+$("cities").addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (b) select(b.dataset.city);
+});
+document.querySelector(".unit").addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (b) { unit = b.dataset.u; units(); render(); }
+});
+units();
+select(city);
+</script>
+</body>
+</html>
